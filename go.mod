@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	cloud.google.com/go/pubsub/v2 v2.9.0
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0
-	github.com/roadrunner-server/endure/v2 v2.7.0
+	github.com/roadrunner-server/endure/v2 v2.7.1
 	github.com/roadrunner-server/errors v1.6.0
 	github.com/roadrunner-server/events v1.1.0
 	github.com/stretchr/testify v1.12.1
