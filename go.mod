@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	cloud.google.com/go/pubsub/v2 v2.9.0
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0
-	github.com/roadrunner-server/endure/v2 v2.7.0
+	github.com/roadrunner-server/endure/v2 v2.7.2
 	github.com/roadrunner-server/errors v1.6.0
 	github.com/roadrunner-server/events v1.1.0
 	github.com/stretchr/testify v1.12.1
@@ -48,8 +48,8 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
+	google.golang.org/genproto v0.0.0-20261130183617-828f6ef09496 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261130183617-828f6ef09496 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261130183617-828f6ef09496 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
