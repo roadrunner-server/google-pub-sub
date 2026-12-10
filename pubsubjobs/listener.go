@@ -6,7 +6,6 @@ import (
 
 	"cloud.google.com/go/pubsub/v2"
 	"github.com/roadrunner-server/events"
-	"go.opentelemetry.io/otel/propagation"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -19,37 +18,7 @@ func (d *Driver) listen() {
 	// context used to stop the listener
 	d.atomicCtx()
 	go func() {
-		err := d.gclient.Subscriber(d.subStr).Receive(d.rctx, func(ctx context.Context, message *pubsub.Message) {
-			if message == nil {
-				d.log.Warn("received nil message, skipping processing the message")
-				return
-			}
-
-			d.log.Debug("receive message", "ID", &message.ID)
-
-			if message.DeliveryAttempt != nil {
-				d.log.Info("message delivery attempts", "attempts", *message.DeliveryAttempt)
-			}
-
-			item := d.unpack(message)
-
-			ctxspan, span := d.tracer.Tracer(tracerName).Start(d.prop.Extract(ctx, propagation.HeaderCarrier(item.headers)), "google_pub_sub_listener")
-			if item.Options.AutoAck {
-				message.Ack()
-				d.log.Debug("auto ack is turned on, message acknowledged")
-			}
-
-			if item.headers == nil {
-				item.headers = make(map[string][]string, 2)
-			}
-
-			d.prop.Inject(ctxspan, propagation.HeaderCarrier(item.headers))
-
-			d.pq.Insert(item)
-			d.log.Debug("message pushed to the priority queue", "queue size", d.pq.Len())
-
-			span.End()
-		})
+		err := d.gclient.Subscriber(d.subStr).Receive(d.rctx, d.handleMessage)
 		if err != nil {
 			if errors.Is(err, context.Canceled) {
 				d.listeners.Store(0)
@@ -92,4 +61,38 @@ func (d *Driver) checkCtxAndCancel() {
 			d.receiveCtxCancel()
 		}
 	}
+}
+
+func (d *Driver) handleMessage(ctx context.Context, message *pubsub.Message) {
+	if message == nil {
+		d.log.Warn("received nil message, skipping processing the message")
+		return
+	}
+
+	d.log.Debug("receive message", "ID", &message.ID)
+
+	if message.DeliveryAttempt != nil {
+		d.log.Info("message delivery attempts", "attempts", *message.DeliveryAttempt)
+	}
+
+	item := d.unpack(message)
+
+	ctxspan, span := d.tracer.Tracer(tracerName).Start(d.prop.Extract(ctx, headerCarrier(item.headers)), "google_pub_sub_listener")
+	if item.Options.AutoAck {
+		message.Ack()
+		d.log.Debug("auto ack is turned on, message acknowledged")
+	}
+
+	if span.IsRecording() {
+		if item.headers == nil {
+			item.headers = make(map[string][]string, 2)
+		}
+
+		d.prop.Inject(ctxspan, headerCarrier(item.headers))
+	}
+
+	d.pq.Insert(item)
+	d.log.Debug("message pushed to the priority queue", "queue size", d.pq.Len())
+
+	span.End()
 }
