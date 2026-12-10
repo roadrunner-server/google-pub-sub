@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.2](https://github.com/roadrunner-server/google-pub-sub/compare/v6.0.1...v6.0.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **otel:** propagate trace headers case-insensitively and use noop fallback ([#282](https://github.com/roadrunner-server/google-pub-sub/issues/282)) ([405f625](https://github.com/roadrunner-server/google-pub-sub/commit/405f6253e1595144dec6050470874823f03d2f60))
+
 ## 6.0.1 (2026-12-01)
 
 ### 🎯 Core
