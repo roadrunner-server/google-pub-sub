@@ -20,6 +20,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -47,7 +48,7 @@ type Driver struct {
 	log      *slog.Logger
 	pq       jobs.Queue
 	pipeline atomic.Pointer[jobs.Pipeline]
-	tracer   *sdktrace.TracerProvider
+	tracer   trace.TracerProvider
 	prop     propagation.TextMapPropagator
 
 	// events
@@ -73,8 +74,9 @@ type Driver struct {
 func FromConfig(ctx context.Context, tracer *sdktrace.TracerProvider, configKey string, log *slog.Logger, cfg Configurer, pipe jobs.Pipeline, pq jobs.Queue) (*Driver, error) {
 	const op = errors.Op("google_pub_sub_consumer")
 
-	if tracer == nil {
-		tracer = sdktrace.NewTracerProvider()
+	var tp trace.TracerProvider = noop.NewTracerProvider()
+	if tracer != nil {
+		tp = tracer
 	}
 
 	prop := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}, jprop.Jaeger{})
@@ -122,7 +124,7 @@ func FromConfig(ctx context.Context, tracer *sdktrace.TracerProvider, configKey 
 	}
 
 	jb := &Driver{
-		tracer:              tracer,
+		tracer:              tp,
 		prop:                prop,
 		log:                 log,
 		topicStr:            conf.Topic,
@@ -149,8 +151,9 @@ func FromConfig(ctx context.Context, tracer *sdktrace.TracerProvider, configKey 
 // FromPipeline initializes consumer from pipeline
 func FromPipeline(ctx context.Context, tracer *sdktrace.TracerProvider, pipe jobs.Pipeline, log *slog.Logger, cfg Configurer, pq jobs.Queue) (*Driver, error) {
 	const op = errors.Op("google_pub_sub_consumer_from_pipeline")
-	if tracer == nil {
-		tracer = sdktrace.NewTracerProvider()
+	var tp trace.TracerProvider = noop.NewTracerProvider()
+	if tracer != nil {
+		tp = tracer
 	}
 
 	prop := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}, jprop.Jaeger{})
@@ -196,7 +199,7 @@ func FromPipeline(ctx context.Context, tracer *sdktrace.TracerProvider, pipe job
 
 	jb := &Driver{
 		prop:                prop,
-		tracer:              tracer,
+		tracer:              tp,
 		log:                 log,
 		pq:                  pq,
 		topicStr:            conf.Topic,
@@ -223,7 +226,7 @@ func FromPipeline(ctx context.Context, tracer *sdktrace.TracerProvider, pipe job
 func (d *Driver) Push(ctx context.Context, jb jobs.Message) error {
 	const op = errors.Op("google_pub_sub_push")
 	// check if the pipeline registered
-	ctx, span := trace.SpanFromContext(ctx).TracerProvider().Tracer(tracerName).Start(ctx, "google_pub_sub_push")
+	ctx, span := d.tracer.Tracer(tracerName).Start(ctx, "google_pub_sub_push")
 	defer span.End()
 
 	// load atomic value
@@ -232,7 +235,15 @@ func (d *Driver) Push(ctx context.Context, jb jobs.Message) error {
 		return errors.E(op, errors.Errorf("no such pipeline: %s, actual: %s", jb.GroupID(), pipe.Name()))
 	}
 
-	return d.handlePush(ctx, fromJob(jb))
+	item := fromJob(jb)
+	if span.IsRecording() {
+		if item.headers == nil {
+			item.headers = make(map[string][]string, 2)
+		}
+		d.prop.Inject(ctx, headerCarrier(item.headers))
+	}
+
+	return d.handlePush(ctx, item)
 }
 
 func (d *Driver) Run(ctx context.Context, p jobs.Pipeline) error {
