@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.0.3 (2026-12-23)
+
+### 🎯 Core
+
+- 📦 **Dependencies**: Update `cloud.google.com/go/pubsub/v2` to `v2.10.0`, `cloud.google.com/go/iam` to `v1.16.0`, `cloud.google.com/go/auth` to `v0.24.8`, `google.golang.org/api` to `v0.319.0`, `google.golang.org/grpc` to `v1.86.0`, `golang.org/x/net` to `v0.65.0`, `golang.org/x/crypto` to `v0.62.0`, and test dependencies.
+
 ## 6.0.2 (2026-12-11)
 
 ### 🎯 Core
