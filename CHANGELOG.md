@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.3](https://github.com/roadrunner-server/google-pub-sub/compare/v6.0.2...v6.0.3) (2026-12-23)
+
+
+### Miscellaneous Chores
+
+* **release:** prepare v6.0.3 release ([4bb357b](https://github.com/roadrunner-server/google-pub-sub/commit/4bb357b272c37b24c2b04023acad22f75cadcf43))
+
 ## 6.0.2 (2026-12-11)
 
 ### 🎯 Core
