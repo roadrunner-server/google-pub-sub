@@ -7,9 +7,9 @@ toolchain go1.27.5
 require (
 	cloud.google.com/go/pubsub/v2 v2.10.0
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0
-	github.com/roadrunner-server/endure/v2 v2.7.2
+	github.com/roadrunner-server/endure/v2 v2.7.3
 	github.com/roadrunner-server/errors v1.6.0
-	github.com/roadrunner-server/events v1.1.0
+	github.com/roadrunner-server/events v1.1.1
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/contrib/propagators/jaeger v1.48.0
 	go.opentelemetry.io/otel v1.48.0
