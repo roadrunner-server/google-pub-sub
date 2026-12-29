@@ -1,11 +1,10 @@
 # Changelog
 
-## [6.0.4](https://github.com/roadrunner-server/google-pub-sub/compare/v6.0.3...v6.0.4) (2026-12-29)
+## 6.0.4 (2026-12-29)
 
+### 🎯 Core
 
-### Miscellaneous Chores
-
-* **deps:** update events and endure ([a44e77c](https://github.com/roadrunner-server/google-pub-sub/commit/a44e77cc53984670cdc500bb55226d07e9b4e4b6))
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/events` to `v1.1.1`, `github.com/roadrunner-server/endure/v2` to `v2.7.3`, and refresh test dependencies.
 
 ## 6.0.3 (2026-12-23)
 
